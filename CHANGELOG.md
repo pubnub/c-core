@@ -1,3 +1,9 @@
+## v7.3.9
+December 08 2026
+
+#### Fixed
+- `await()` and `then()` on a callback `futres` return the transaction outcome when the call has already finished. They no longer block forever in that case. Fixed the following issues reported by [@k-wasniowski](https://github.com/k-wasniowski): [#141](https://github.com/pubnub/c-core/issues/141).
+
 ## v7.3.8
 November 23 2026
 

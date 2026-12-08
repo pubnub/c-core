@@ -1,8 +1,13 @@
 name: c-core
 schema: 1
-version: "7.3.8"
+version: "7.3.9"
 scm: github.com/pubnub/c-core
 changelog:
+  - date: 2026-12-08
+    version: v7.3.9
+    changes:
+      - type: bug
+        text: "`await()` and `then()` on a callback `futres` return the transaction outcome when the call has already finished. They no longer block forever in that case."
   - date: 2026-11-23
     version: v7.3.8
     changes:
@@ -1287,7 +1292,7 @@ sdks:
           - distribution-type: source code
             distribution-repository: GitHub release
             package-name: C-Core
-            location: https://github.com/pubnub/c-core/releases/tag/v7.3.8
+            location: https://github.com/pubnub/c-core/releases/tag/v7.3.9
             requires:
               - name: "miniz"
                 min-version: "2.0.8"
@@ -1346,7 +1351,7 @@ sdks:
           - distribution-type: source code
             distribution-repository: GitHub release
             package-name: C-Core
-            location: https://github.com/pubnub/c-core/releases/tag/v7.3.8
+            location: https://github.com/pubnub/c-core/releases/tag/v7.3.9
             requires:
               - name: "miniz"
                 min-version: "2.0.8"
@@ -1405,7 +1410,7 @@ sdks:
           - distribution-type: source code
             distribution-repository: GitHub release
             package-name: C-Core
-            location: https://github.com/pubnub/c-core/releases/tag/v7.3.8
+            location: https://github.com/pubnub/c-core/releases/tag/v7.3.9
             requires:
               - name: "miniz"
                 min-version: "2.0.8"
@@ -1460,7 +1465,7 @@ sdks:
           - distribution-type: source code
             distribution-repository: GitHub release
             package-name: C-Core
-            location: https://github.com/pubnub/c-core/releases/tag/v7.3.8
+            location: https://github.com/pubnub/c-core/releases/tag/v7.3.9
             requires:
               - name: "miniz"
                 min-version: "2.0.8"
@@ -1514,7 +1519,7 @@ sdks:
           - distribution-type: source code
             distribution-repository: GitHub release
             package-name: C-Core
-            location: https://github.com/pubnub/c-core/releases/tag/v7.3.8
+            location: https://github.com/pubnub/c-core/releases/tag/v7.3.9
             requires:
               - name: "miniz"
                 min-version: "2.0.8"
@@ -1563,7 +1568,7 @@ sdks:
           - distribution-type: source code
             distribution-repository: GitHub release
             package-name: C-Core
-            location: https://github.com/pubnub/c-core/releases/tag/v7.3.8
+            location: https://github.com/pubnub/c-core/releases/tag/v7.3.9
             requires:
               - name: "miniz"
                 min-version: "2.0.8"
@@ -1609,7 +1614,7 @@ sdks:
           - distribution-type: source code
             distribution-repository: GitHub release
             package-name: C-Core
-            location: https://github.com/pubnub/c-core/releases/tag/v7.3.8
+            location: https://github.com/pubnub/c-core/releases/tag/v7.3.9
             requires:
               - name: "miniz"
                 min-version: "2.0.8"
