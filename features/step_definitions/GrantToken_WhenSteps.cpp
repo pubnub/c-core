@@ -56,6 +56,11 @@ WHEN("^I grant a token specifying those permissions$")
     pubnub::context pn(context->pubKey, context->subKey);
 
     pn.set_origin("localhost");
+    // The mock server speaks plain HTTP. Request it explicitly: a failed TLS handshake no longer
+    // falls back to plaintext.
+    pn.set_ssl_options(static_cast<pubnub::ssl_opt>(0));
+    // Granting a token requires the user ID to be set.
+    pn.set_user_id("c-core-acceptance-tests");
     pn.set_port(8090);
     pn.set_secret_key(context->secKey);
     pn.set_blocking_io(pubnub::non_blocking);
@@ -97,6 +102,11 @@ WHEN("^I attempt to grant a token specifying those permissions$")
     pubnub::context pn(context->pubKey, context->subKey);
 
     pn.set_origin("localhost");
+    // The mock server speaks plain HTTP. Request it explicitly: a failed TLS handshake no longer
+    // falls back to plaintext.
+    pn.set_ssl_options(static_cast<pubnub::ssl_opt>(0));
+    // Granting a token requires the user ID to be set.
+    pn.set_user_id("c-core-acceptance-tests");
     pn.set_port(8090);
     pn.set_secret_key(context->secKey);
     pn.set_blocking_io(pubnub::non_blocking);
@@ -152,6 +162,11 @@ WHEN("^I revoke a token$")
     pubnub::context    pn(context->pubKey, context->subKey);
 
     pn.set_origin("localhost");
+    // The mock server speaks plain HTTP. Request it explicitly: a failed TLS handshake no longer
+    // falls back to plaintext.
+    pn.set_ssl_options(static_cast<pubnub::ssl_opt>(0));
+    // Granting a token requires the user ID to be set.
+    pn.set_user_id("c-core-acceptance-tests");
     pn.set_port(8090);
     pn.set_secret_key(context->secKey);
     pn.set_blocking_io(pubnub::non_blocking);

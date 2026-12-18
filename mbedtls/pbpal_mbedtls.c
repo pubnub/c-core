@@ -462,7 +462,7 @@ static void pbntf_setup(pubnub_t* pb)
 static void options_setup(pubnub_t* pb)
 {
     pb->options.useSSL                       = true;
-    pb->options.fallbackSSL                  = true;
+    pb->options.fallbackSSL                  = false;
     pb->options.use_system_certificate_store = false;
     pb->options.reuse_SSL_session            = false;
     pb->flags.trySSL                         = false;

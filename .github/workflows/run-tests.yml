@@ -148,7 +148,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libboost-all-dev libssl-dev libgtest-dev nlohmann-json3-dev libasio-dev libtclap-dev g++ cmake
-          sudo gem install cucumber
+          # Versions are pinned: Cucumber 11+ dropped the built-in wire protocol support, and a newer
+          # Ruby would otherwise pull the latest release. Cucumber 8+ needs the separate gem.
+          sudo gem install cucumber -v 9.2.0
+          sudo gem install cucumber-wire -v 8.0.0
       - name: Checkout project
         uses: actions/checkout@v5
         with:
@@ -164,21 +167,26 @@ jobs:
         uses: ./.github/.release/actions/actions/mock-server
         with:
           token: ${{ secrets.GH_TOKEN }}
+      - name: Identify runner image
+        id: image
+        run: |
+          . /etc/os-release
+          echo "name=${ID}-${VERSION_ID}" >> "$GITHUB_OUTPUT"
       - name: Pull Cucumber cache
         id: cucumber-cpp
         uses: actions/cache@v4
         with:
           path: |
             cucumber-cpp
-          key: ${{ runner.os }}-cucumber-cpp-c79100eb70fbb34f6ea10030cec051c2cc9f7961
-          restore-keys: |
-            ${{ runner.os }}-cucumber-cpp-
+          # The build links against system libraries (Boost), so the cache is bound to the runner
+          # image. Partial 'restore-keys' are not used: they would restore stale binaries.
+          key: ${{ runner.os }}-${{ steps.image.outputs.name }}-cucumber-cpp-3a906521e53846b4c5d59b994e4b60655097d5ea
       - name: Checkout Cucumber
         if: steps.cucumber-cpp.outputs.cache-hit != 'true'
         uses: actions/checkout@v5
         with:
           repository: cucumber/cucumber-cpp
-          ref: c79100eb70fbb34f6ea10030cec051c2cc9f7961
+          ref: 3a906521e53846b4c5d59b994e4b60655097d5ea # v0.9.0
           path: cucumber-cpp-src
       - name: Build Cucumber
         if: steps.cucumber-cpp.outputs.cache-hit != 'true'
@@ -186,7 +194,8 @@ jobs:
         run: |
           g++ --version
           cd ./cucumber-cpp-src
-          cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCUKE_TESTS_UNIT=OFF
+          # The steps use Boost.Test only. The other drivers are off by default.
+          cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCUKE_ENABLE_BOOST_TEST=ON
           cmake --build build --config Debug
           cd "$GITHUB_WORKSPACE"
           mkdir -p cucumber-cpp
@@ -199,8 +208,8 @@ jobs:
           cd cpp
           make -f posix_openssl.mk openssl/pubnub_sync
           cd "$GITHUB_WORKSPACE"
-          g++ -std=c++11 -g -o BoostSteps.o -c features/step_definitions/BoostSteps.cpp -Icucumber-cpp/include -Icucumber-cpp/build/src/ -Iposix -Icore -I. -Icpp -D PUBNUB_CRYPTO_API=1 -D PUBNUB_USE_SSL=0
-          g++ -o steps BoostSteps.o cpp/pubnub_sync.a cucumber-cpp/build/src/libcucumber-cpp.a -Lboost -lboost_unit_test_framework -lpthread -lboost_regex -lboost_thread -lboost_program_options -lboost_filesystem -lssl -lcrypto -D PUBNUB_USE_SSL=0
+          g++ -std=c++17 -g -o BoostSteps.o -c features/step_definitions/BoostSteps.cpp -Icucumber-cpp/include -Icucumber-cpp/build/src/ -Iposix -Icore -I. -Icpp -D PUBNUB_CRYPTO_API=1 -D PUBNUB_USE_SSL=0 -D CUCUMBER_CPP_STATIC_DEFINE -D BOOST_TEST_DYN_LINK
+          g++ -o steps BoostSteps.o cpp/pubnub_sync.a cucumber-cpp/build/src/libcucumber-cpp.a -Lboost -lboost_unit_test_framework -lpthread -lssl -lcrypto -D PUBNUB_USE_SSL=0
       - name: Run acceptance tests
         shell: bash
         env:
