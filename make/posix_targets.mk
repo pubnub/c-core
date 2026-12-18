@@ -30,4 +30,12 @@ pubnub_fntest$(APP_EXT): \
 	pubnub_sync$(LIB_EXT)
 	$(COMPILER) $(OUT_FLAG)$@ $(COMPILER_FLAGS) $(CPPFLAGS) $(PREREQUISITES) $(LDLIBS)
 
+# The test inspects TLS options which exist only in builds with SSL support.
+ifeq ($(OPENSSL), 1)
+pubnub_tls_fallback_default_test$(APP_EXT): \
+    ../tests/tls_fallback_default/tls_fallback_default_test.c \
+    pubnub_sync$(LIB_EXT)
+	$(COMPILER) $(OUT_FLAG)$@ $(COMPILER_FLAGS) $(CPPFLAGS) $(PREREQUISITES) $(LDLIBS)
+endif
+
 .PHONY: all clean

@@ -36,7 +36,7 @@ int pubnub_dns_read_system_servers_ipv4(
     }
     while ((i < n) && !feof(fp)) {
         /* Reads new line */
-        fgets(buffer, sizeof buffer, fp);
+        if (NULL == fgets(buffer, sizeof buffer, fp)) { break; }
         if (strncmp(buffer, "nameserver", 10) == 0) {
             char* addr_start = buffer + 10;
             while (*addr_start == ' ' || *addr_start == '\t') {
@@ -114,7 +114,7 @@ int pubnub_dns_read_system_servers_ipv6(
     }
     while ((dns_count < n) && !feof(fp)) {
         /* Reads new line */
-        fgets(buffer, sizeof buffer, fp);
+        if (NULL == fgets(buffer, sizeof buffer, fp)) { break; }
         if (strncmp(buffer, "nameserver", 10) == 0) {
             char*    addr_start      = buffer + 10;
             while (*addr_start == ' ' || *addr_start == '\t') {

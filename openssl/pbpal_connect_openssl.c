@@ -461,8 +461,14 @@ enum pbpal_tls_result pbpal_check_tls(pubnub_t* pb)
         if (pb->pal.session != NULL) { SSL_SESSION_free(pb->pal.session); }
         pb->pal.session = SSL_get1_session(pb->pal.ssl);
         if (0 == pb->pal.ip_timeout) {
+#if OPENSSL_VERSION_NUMBER >= 0x30300000L
+            /* 'SSL_SESSION_get_time' is deprecated since OpenSSL 3.4 (not Y2038-safe). */
+            pb->pal.ip_timeout = SSL_SESSION_get_time_ex(pb->pal.session) +
+                                 SSL_SESSION_get_timeout(pb->pal.session);
+#else
             pb->pal.ip_timeout = SSL_SESSION_get_time(pb->pal.session) +
                                  SSL_SESSION_get_timeout(pb->pal.session);
+#endif
         }
     }
 

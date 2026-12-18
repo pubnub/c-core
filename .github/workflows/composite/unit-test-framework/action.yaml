@@ -16,15 +16,25 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - name: Identify runner image
+      id: image
+      shell: bash
+      run: |
+        if [[ -r /etc/os-release ]]; then
+          image="$(. /etc/os-release && echo "${ID}-${VERSION_ID}")"
+        else
+          image="$(uname -s)-$(uname -m)"
+        fi
+        echo "name=$image" >> "$GITHUB_OUTPUT"
     - name: Build and Cache Unit Test framework ('${{ inputs.os }}' ${{ inputs.compilers }})
       id: unit-test-framework
       uses: actions/cache@v4
       with:
         path: |
           cgreen
-        key: ${{ inputs.os }}-cgreen-${{ inputs.version }}-1
-        restore-keys: |
-          ${{ inputs.os }}-cgreen-${{ inputs.version }}-
+        # Binaries link against system libraries (e.g. 'libxml2'), so the cache is bound to the
+        # runner image. Partial 'restore-keys' are not used: they would restore stale binaries.
+        key: ${{ inputs.os }}-${{ steps.image.outputs.name }}-cgreen-${{ inputs.version }}-2
     - name: Checkout Unit Test framework
       if: steps.unit-test-framework.outputs.cache-hit != 'true'
       uses: actions/checkout@v5
