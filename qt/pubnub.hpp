@@ -213,7 +213,7 @@ namespace pubnub {
         useSSL = 0x01,
         /// When SSL is enabled, should the client fallback to a
         /// non-SSL connection if it experiences issues handshaking
-        /// across local proxies, firewalls, etc? (default: YES)
+        /// across local proxies, firewalls, etc? (default: NO)
         ignoreSecureConnectionRequirement = 0x02
     };
     inline ssl_opt operator|(ssl_opt l, ssl_opt r) {

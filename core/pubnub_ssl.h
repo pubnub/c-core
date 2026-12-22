@@ -30,7 +30,8 @@
     @param ignoreSecureConnectionRequirement When SSL is enabled,
     should the client fallback to a non-SSL connection if it
     experiences issues handshaking across local proxies, firewalls,
-    etc? (default: YES)
+    etc? Plaintext fallback exposes all traffic to a network
+    attacker who forces a handshake failure. (default: NO)
 */
 PUBNUB_EXTERN void pubnub_set_ssl_options(pubnub_t *p, bool useSSL, bool ignoreSecureConnectionRequirement);
 

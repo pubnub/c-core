@@ -95,6 +95,7 @@ static void log_obj_str_num(
 
     char buf[256];
     int  n = s_len < (int)(sizeof(buf) - 1) ? s_len : (int)(sizeof(buf) - 1);
+    if (n < 0) { n = 0; }
     memcpy(buf, s, n);
     buf[n]                     = '\0';
     pubnub_log_value_t data    = pubnub_log_value_map_init();

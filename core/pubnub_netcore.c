@@ -1091,6 +1091,8 @@ next_state:
                 return 0;
             case pbtlsFailed:
                 if (pb->options.fallbackSSL) {
+                    PUBNUB_LOG_WARNING(
+                        pb, "TLS handshake failed. Retrying over plaintext HTTP (insecure fallback enabled).");
                     pb->flags.trySSL            = false;
                     pb->flags.retry_after_close = true;
                 }
@@ -1151,6 +1153,8 @@ next_state:
             break;
         case pbtlsFailed:
             if (pb->options.fallbackSSL) {
+                PUBNUB_LOG_WARNING(
+                    pb, "TLS handshake failed. Retrying over plaintext HTTP (insecure fallback enabled).");
                 pb->flags.trySSL            = false;
                 pb->flags.retry_after_close = true;
             }

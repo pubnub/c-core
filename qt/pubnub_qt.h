@@ -572,7 +572,7 @@ public:
         useSSL = 0x01,
         /// When SSL is enabled, should the client fallback to a
         /// non-SSL connection if it experiences issues handshaking
-        /// across local proxies, firewalls, etc? (default: YES)
+        /// across local proxies, firewalls, etc? (default: NO)
         ignoreSecureConnectionRequirement = 0x02
     };
 
