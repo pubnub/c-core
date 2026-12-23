@@ -101,6 +101,49 @@ Ensure(crypto, should_properly_aes_encrypt_and_decrypt_data) {
     free(sut);
 }
 
+Ensure(crypto, should_generate_unique_iv_for_each_aes_encryption) {
+    enum { ITERATIONS = 200, IV_SIZE = 16 };
+    static uint8_t ivs[ITERATIONS][IV_SIZE];
+    static const char plaintext[] = "identical plaintext for every call";
+
+    int duplicates = 0;
+    int failures   = 0;
+
+    pubnub_cryptor_t *sut = pbcc_aes_cbc_init(cipher_key);
+    assert_that(sut, is_not_equal_to(NULL));
+
+    /* cgreen limits the amount of assertions per test: collect results and
+       assert once after the loop. */
+    for (int i = 0; i < ITERATIONS; i++) {
+        pubnub_bymebl_t to_encrypt;
+        to_encrypt.ptr  = (uint8_t*)plaintext;
+        to_encrypt.size = strlen(plaintext);
+
+        struct pubnub_encrypted_data encrypted = {{NULL, 0}, {NULL, 0}};
+        if (0 != sut->encrypt(sut, &encrypted, to_encrypt) ||
+            IV_SIZE != encrypted.metadata.size) {
+            failures++;
+            free(encrypted.data.ptr);
+            free(encrypted.metadata.ptr);
+            continue;
+        }
+        memcpy(ivs[i], encrypted.metadata.ptr, IV_SIZE);
+
+        for (int j = 0; j < i; j++) {
+            if (0 == memcmp(ivs[i], ivs[j], IV_SIZE)) { duplicates++; }
+        }
+
+        free(encrypted.data.ptr);
+        free(encrypted.metadata.ptr);
+    }
+
+    assert_that(failures, is_equal_to(0));
+    assert_that(duplicates, is_equal_to(0));
+
+    free(sut->user_data);
+    free(sut);
+}
+
 Ensure(crypto, should_properly_legacy_encrypt_and_decrypt_data) {
     pubnub_cryptor_t *sut = pbcc_legacy_crypto_init(cipher_key);
 

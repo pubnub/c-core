@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
+#include <openssl/rand.h>
 
 
 #define AES_IDENTIFIER "ACRH"
@@ -65,12 +66,16 @@ static size_t estimated_dec_buffer_size(size_t n)
     return n + AES_BLOCK_SIZE + 1; // for the terminating array;
 }
 
-static void generate_init_vector(uint8_t* iv)
+/** Fill `iv` with cryptographically secure random bytes.
+    `iv` must have room for `AES_IV_SIZE + 1` bytes.
+
+    @return 0 on success, -1 if the CSPRNG failed (never falls back to rand()).
+  */
+static int generate_init_vector(uint8_t* iv)
 {
-    for (int i = 0; i < AES_IV_SIZE; i++) {
-        iv[i] = rand() % 256;
-    }
+    if (1 != RAND_bytes(iv, AES_IV_SIZE)) { return -1; }
     iv[AES_IV_SIZE] = '\0';
+    return 0;
 }
 
 static int aes_encrypt(
@@ -91,7 +96,10 @@ static int aes_encrypt(
     result->data.size = enc_buffer_size;
 
     uint8_t iv[AES_IV_SIZE + 1]; // +1 for the terminating array
-    generate_init_vector(iv);
+    if (0 != generate_init_vector(iv)) {
+        free(result->data.ptr);
+        return -1;
+    }
 
     if (0 != pbaes256_encrypt(to_encrypt, key_hash, iv, &result->data)) {
         free(result->data.ptr);
