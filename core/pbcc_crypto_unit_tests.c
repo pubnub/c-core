@@ -101,6 +101,36 @@ Ensure(crypto, should_properly_aes_encrypt_and_decrypt_data) {
     free(sut);
 }
 
+Ensure(crypto, should_generate_unique_iv_for_each_aes_encryption) {
+    enum { ITERATIONS = 200, IV_SIZE = 16 };
+    static uint8_t ivs[ITERATIONS][IV_SIZE];
+    static const char plaintext[] = "identical plaintext for every call";
+
+    pubnub_cryptor_t *sut = pbcc_aes_cbc_init(cipher_key);
+    assert_that(sut, is_not_equal_to(NULL));
+
+    for (int i = 0; i < ITERATIONS; i++) {
+        pubnub_bymebl_t to_encrypt;
+        to_encrypt.ptr  = (uint8_t*)plaintext;
+        to_encrypt.size = strlen(plaintext);
+
+        struct pubnub_encrypted_data encrypted = {{NULL, 0}, {NULL, 0}};
+        assert_that(sut->encrypt(sut, &encrypted, to_encrypt), is_equal_to(0));
+        assert_that(encrypted.metadata.size, is_equal_to(IV_SIZE));
+        memcpy(ivs[i], encrypted.metadata.ptr, IV_SIZE);
+
+        for (int j = 0; j < i; j++) {
+            assert_that(memcmp(ivs[i], ivs[j], IV_SIZE), is_not_equal_to(0));
+        }
+
+        free(encrypted.data.ptr);
+        free(encrypted.metadata.ptr);
+    }
+
+    free(sut->user_data);
+    free(sut);
+}
+
 Ensure(crypto, should_properly_legacy_encrypt_and_decrypt_data) {
     pubnub_cryptor_t *sut = pbcc_legacy_crypto_init(cipher_key);
 
