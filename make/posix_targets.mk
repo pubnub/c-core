@@ -31,3 +31,8 @@ pubnub_fntest$(APP_EXT): \
 	$(COMPILER) $(OUT_FLAG)$@ $(COMPILER_FLAGS) $(CPPFLAGS) $(PREREQUISITES) $(LDLIBS)
 
 .PHONY: all clean
+# Regression test for pbpal_resolv_and_connect() socket leak.
+pbpal_resolv_and_connect_test$(APP_EXT): \
+    ../tests/pbpal_resolv_and_connect_test.c \
+    pubnub_sync$(LIB_EXT)
+	$(COMPILER) $(OUT_FLAG)$@ $(COMPILER_FLAGS) $(CPPFLAGS) $(PREREQUISITES) $(LDLIBS)

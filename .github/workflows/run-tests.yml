@@ -244,9 +244,24 @@ jobs:
             -D PUBNUB_USE_ACTIONS_API=0 -D PUBNUB_USE_OBJECTS_API=0 \
             -D PUBNUB_USE_AUTO_HEARTBEAT=0 -D PUBNUB_USE_RETRY_CONFIGURATION=0 \
             lib/sockets/pbpal_resolv_and_connect_sockets.c
+  resolv-and-connect-test:
+    name: IPv6 sync connect test
+    runs-on:
+      group: organization/Default
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.GH_TOKEN }}
+      - name: Build sync library and run socket-leak regression test
+        shell: bash
+        run: |
+          make -C posix -f posix.mk pubnub_sync.a
+          make -C posix -f posix.mk pbpal_resolv_and_connect_test
+          ./posix/pbpal_resolv_and_connect_test
   all-tests:
     name: Tests
-    needs: [ tests, dns-discovery-tests, acceptance-tests, ipv4-only-build ]
+    needs: [ tests, dns-discovery-tests, acceptance-tests, ipv4-only-build, resolv-and-connect-test ]
     runs-on:
       group: organization/Default
     steps:
