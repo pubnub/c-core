@@ -1005,7 +1005,11 @@ enum pbpal_resolv_n_connect_result pbpal_resolv_and_connect(pubnub_t* pb)
                 break;
             }
 #if PUBNUB_USE_IPV6
-            if (1 == error) break;
+            /* Leave the outer pass loop once an address from this pass was
+               connected (or the connect is in progress). Stopping only on
+               would-block let the next pass replace the already connected
+               socket and leak it. */
+            if (it != NULL) break;
         }
 #endif /* PUBNUB_USE_IPV6 */
         freeaddrinfo(result);
